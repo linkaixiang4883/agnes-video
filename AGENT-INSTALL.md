@@ -6,7 +6,7 @@
 | 项 | 值 |
 |---|---|
 | 包版本 | `1.3.2`（与本仓库 `agnes-video/` 当前文件逐字节一致，sha256 见附录 A） |
-| 安装源 | 本文件所在目录 = 插件树本身，同时是 **Git 仓库的子目录**（`hermes plugins install` 可直接装，见 §3.1） |
+| 安装源 | 本文件所在目录 = 插件树本身，同时是**独立 Git 仓库的根**（`hermes plugins install` 可直接装，见 §3.1） |
 | 安装目标 | `<HERMES_HOME>/plugins/agnes-video/`（目录名 = 插件名）。⚠️ 2026-11 之前的老版本装在 `plugins/video_gen/agnes-video/`，升级时删掉旧的 |
 | 插件身份 | `name: agnes-video`、`kind: backend`、声明 `requires_hermes: ">=0.21.6"` |
 | 注册的 provider | **两个**（一个插件注册两个 provider，形态同内置 `opencode-zen`）：`agnes-video`（国际站 / `AGNES_API_KEY`）与 `agnes-cn-video`（国内站 / `AGNES_CN_API_KEY`） |
@@ -67,7 +67,7 @@ HH="$(dirname "$(hermes config path)")" && echo "$HH"
 ### 3.1 来源 A（推荐）：一条命令从 Git 源安装
 
 ```bash
-hermes plugins install linkaixiang4883/hermes-plugins/agnes-video --enable
+hermes plugins install linkaixiang4883/agnes-video --enable
 ```
 
 > 装完会逐个询问 `AGNES_API_KEY` / `AGNES_CN_API_KEY`：**直接回车跳过**（非交互会 EOF 跳过），不要在这里输入 key —— 按 §3.3 写占位行、由用户自己填。
@@ -76,20 +76,20 @@ hermes plugins install linkaixiang4883/hermes-plugins/agnes-video --enable
 **装固定版本**（`--ref` 只接受完整 40 位 commit SHA，不接受 tag 名）：
 
 ```bash
-git ls-remote https://github.com/linkaixiang4883/hermes-plugins.git refs/heads/main
-hermes plugins install linkaixiang4883/hermes-plugins/agnes-video --ref <40位SHA> --enable
+git ls-remote https://github.com/linkaixiang4883/agnes-video.git refs/heads/main
+hermes plugins install linkaixiang4883/agnes-video --ref <40位SHA> --enable
 ```
 
-**从本机源码装**（本目录已是仓库子目录；在仓库根目录执行）：
+**从本机源码装**（本目录就是仓库根；直接执行）：
 
 ```bash
 # macOS / Linux
-hermes plugins install "file://$PWD#agnes-video" --enable
+hermes plugins install "file://$PWD" --enable
 ```
 
 ```powershell
 # Windows（pwsh）—— file:// 必须两斜杠，三斜杠会被 Git for Windows 解析失败（实测）
-hermes plugins install "file://C:/path/to/hermes-plugins#agnes-video" --enable
+hermes plugins install "file://C:/path/to/agnes-video" --enable
 ```
 
 > 首次装会打一行 `custom (unreviewed) source` 警告 —— 不在官方 catalog 里都这样，不是错误。
@@ -99,12 +99,12 @@ hermes plugins install "file://C:/path/to/hermes-plugins#agnes-video" --enable
 没有 `git` / 完全离线时：
 
 ```bash
-mkdir -p "$HH/plugins" && cp -r "C:/path/to/hermes-plugins/agnes-video" "$HH/plugins/agnes-video"
+mkdir -p "$HH/plugins" && cp -r "C:/path/to/agnes-video/agnes-video" "$HH/plugins/agnes-video"
 ```
 
 ```powershell
 New-Item -ItemType Directory -Force "$env:HERMES_HOME/plugins" | Out-Null
-Copy-Item -Recurse -Force "C:/path/to/hermes-plugins/agnes-video" "$env:HERMES_HOME/plugins/agnes-video"
+Copy-Item -Recurse -Force "C:/path/to/agnes-video/agnes-video" "$env:HERMES_HOME/plugins/agnes-video"
 ```
 
 ⚠️ 目标目录名必须是 **`agnes-video`**（= `plugin.yaml` 的 `name`）。
@@ -243,9 +243,8 @@ hermes plugins remove  agnes-video     # 连目录一起删
 > `update` 同时就是"检查更新"：有新版会打印 `Re-installed from <源>: 旧..新`，没有则 `already up to date`。
 > ⚠️ 只在**按 §3.1 用 `install` 装的**上面有效；**§3.2 手工复制**的没有装源记录，`update` 会拒绝
 > （`Plugin 'X' was not installed from git … Cannot update.`）—— 那种情况要更新就重跑一次 §3.1/§3.2。
-> ⚠️ `hermes plugins check-updates` 看不到本插件的版本号（本仓库是一个仓库放多个插件，"子目录安装"的目录里没有 `.git`，
-> 而那条命令要靠 `.git` 比版本）。→ **要确认有没有新版：由你自己看**（`hermes plugins list` 里的版本 vs 仓库里本插件的
-> `plugin.yaml`，或直接跑 `update`），**或让 agent 去比对仓库** —— 对 §3.2 手工复制装的，后者是唯一可行方式。
+> ✅ 本插件现在是独立仓库，按 §3.1 用仓库根 `install` 会保留 `.git`，`hermes plugins check-updates` 可直接比较版本。
+> §3.2 手工复制的副本没有装源记录，仍需重跑 §3.1/§3.2 更新。
 
 ## 8. 红线（agent 必读）
 
@@ -259,12 +258,15 @@ hermes plugins remove  agnes-video     # 连目录一起删
 
 ## 附录 A：文件清单与校验和
 
-安装完在 `$HH/plugins/agnes-video/` 下应恰好是这 2 个文件 + 两份文档 `AGENT-INSTALL.md`、`CHANGELOG.md`（文档不参与校验；`__pycache__/` 是运行期产物）：
+安装完在 `$HH/plugins/agnes-video/` 下应恰好是这 5 个文件（含仓库根 `README.md` / `.gitignore` / `.gitattributes`） + 两份文档 `AGENT-INSTALL.md`、`CHANGELOG.md`（文档不参与校验；`__pycache__/` 是运行期产物）：
 
 | 文件 | 字节 | sha256 |
 |---|---|---|
 | `__init__.py` | 15822 | `8a4c8c10eba2267d1c159cacc8dd9f35975c03753b12857f1f458fd7bfd7e4d0` |
 | `plugin.yaml` | 939 | `1305238ddee9ae14668e1e32919cc679929d4b973181ed5efedf06c261495cf1` |
+| `README.md` | 769 | `9f532526d891e39b1c792126aa50a6ce2f221e236b9110843d6e781d6dde5b18` |
+| `.gitignore` | 73 | `e1c067a59d37b185cca7a72105cee017f7c201052f07a0b38737eb3892d8b412` |
+| `.gitattributes` | 125 | `61aad4d332ad86cf49f25e2bcc9b5b9cac06b5e60115b3b15530a672a68248cd` |
 
 自查（可选）：
 
@@ -280,7 +282,7 @@ cd "$HH/plugins/agnes-video" && find . -type f -not -name 'AGENT-INSTALL.md' -no
 the bundled `opencode-zen`): `agnes-video` (international, `AGNES_API_KEY`) and `agnes-cn-video` (domestic, `AGNES_CN_API_KEY`). Hermes has no variant/sub-selection
 concept, so they appear as **two side-by-side entries**, not as a sub-choice.
 
-Install with `hermes plugins install linkaixiang4883/hermes-plugins/agnes-video --enable`, put the API
+Install with `hermes plugins install linkaixiang4883/agnes-video --enable`, put the API
 key(s) in `<HERMES_HOME>/.env` (AGNES_API_KEY / AGNES_CN_API_KEY; only one is required if you use a single region),
 then **restart the hosting process** (desktop app / `hermes dashboard` / `gateway run`) — the provider
 registry is discovered once per process. Verify with `hermes plugins doctor`, plus the inline probe in
