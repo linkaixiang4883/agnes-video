@@ -4,7 +4,7 @@
 版本号遵循 [SemVer](https://semver.org/lang/zh-CN/)；**版本真源是 `plugin.yaml` 的 `version`**，本文件与它同步。
 小节标题保持英文（Added / Changed / Fixed / Removed / Security），条目用中文。
 
-## [Unreleased]
+## [1.3.3] - 2026-12-09
 
 ### Fixed
 - 说明书：执行顺序补上 §4（先 `hermes tools enable video_gen` 再选 provider，否则装完仍不可用）。

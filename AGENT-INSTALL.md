@@ -5,7 +5,7 @@
 
 | 项 | 值 |
 |---|---|
-| 包版本 | `1.3.2`（与本仓库 `agnes-video/` 当前文件逐字节一致，sha256 见附录 A） |
+| 包版本 | `1.3.3`（与本仓库 `agnes-video/` 当前文件逐字节一致，sha256 见附录 A） |
 | 安装源 | 本文件所在目录 = 插件树本身，同时是**独立 Git 仓库的根**（`hermes plugins install` 可直接装，见 §3.1） |
 | 安装目标 | `<HERMES_HOME>/plugins/agnes-video/`（目录名 = 插件名）。⚠️ 2026-11 之前的老版本装在 `plugins/video_gen/agnes-video/`，升级时删掉旧的 |
 | 插件身份 | `name: agnes-video`、`kind: backend`、声明 `requires_hermes: ">=0.21.6"` |
@@ -71,7 +71,7 @@ hermes plugins install linkaixiang4883/agnes-video --enable
 ```
 
 > 装完会逐个询问 `AGNES_API_KEY` / `AGNES_CN_API_KEY`：**直接回车跳过**（非交互会 EOF 跳过），不要在这里输入 key —— 按 §3.3 写占位行、由用户自己填。
-> 前提：仓库默认分支已包含扁平化的 `agnes-video/` 目录（2026-11 前的分支只有 `video_gen/agnes-video`）；否则用 `--ref <含该目录的 40 位 SHA>`，或按 §3.2 手工复制。
+> 当前仓库根就是插件（没有 `video_gen/agnes-video` 二级目录）；直接装 `main` 或按 §3.2 手工复制。
 
 **装固定版本**（`--ref` 只接受完整 40 位 commit SHA，不接受 tag 名）：
 
@@ -99,12 +99,12 @@ hermes plugins install "file://C:/path/to/agnes-video" --enable
 没有 `git` / 完全离线时：
 
 ```bash
-mkdir -p "$HH/plugins" && cp -r "C:/path/to/agnes-video/agnes-video" "$HH/plugins/agnes-video"
+mkdir -p "$HH/plugins" && tar -C "<本目录>" --exclude=.git --exclude=data --exclude=__pycache__ -cf - . | tar -C "$HH/plugins/agnes-video" -xf -
 ```
 
 ```powershell
 New-Item -ItemType Directory -Force "$env:HERMES_HOME/plugins" | Out-Null
-Copy-Item -Recurse -Force "C:/path/to/agnes-video/agnes-video" "$env:HERMES_HOME/plugins/agnes-video"
+tar -C "<本目录>" --exclude=.git --exclude=data --exclude=__pycache__ -cf - . | tar -C "$env:HERMES_HOME/plugins/agnes-video" -xf -
 ```
 
 ⚠️ 目标目录名必须是 **`agnes-video`**（= `plugin.yaml` 的 `name`）。
@@ -160,7 +160,7 @@ hermes plugins enable agnes-video       # 若 §3.1 已带 --enable 则会提示
 ### 5.1 清单与契约
 
 ```bash
-hermes plugins list | grep -i agnes-video                 # 期望：enabled，版本 1.3.2
+hermes plugins list | grep -i agnes-video                 # 期望：enabled，版本 1.3.3
 hermes plugins validate "$HH/plugins/agnes-video"          # 期望：Validation passed
 hermes plugins doctor  "$HH/plugins/agnes-video"           # 期望：OK: runtime discovery, manifest parsing, import, and registration passed
 ```
@@ -214,7 +214,7 @@ PYEOF
 ### 5.3 重启后确认（等用户确认已重启再跑）
 
 ```bash
-重启后重跑 §5.1 第 1 行，确认仍是 `Status = enabled`、`Version = 1.3.2`。
+重启后重跑 §5.1 第 1 行，确认仍是 `Status = enabled`、`Version = 1.3.3`。
 ```
 
 
@@ -263,11 +263,11 @@ hermes plugins remove  agnes-video     # 连目录一起删
 | 文件 | 字节 | sha256 |
 |---|---|---|
 | `__init__.py` | 15822 | `8a4c8c10eba2267d1c159cacc8dd9f35975c03753b12857f1f458fd7bfd7e4d0` |
-| `plugin.yaml` | 939 | `1305238ddee9ae14668e1e32919cc679929d4b973181ed5efedf06c261495cf1` |
-| `README.md` | 769 | `9f532526d891e39b1c792126aa50a6ce2f221e236b9110843d6e781d6dde5b18` |
+| `plugin.yaml` | 939 | `bfcf50a5acdcfade94c636ea5178b0d5aec278ab26d31b7877d31a3e831a4ee2` |
+| `README.md` | 769 | `44fbc7b3ad47bce2b7e4430edd55ad54628d724403c80fa928164f6469493258` |
 | `.gitignore` | 73 | `e1c067a59d37b185cca7a72105cee017f7c201052f07a0b38737eb3892d8b412` |
 | `.gitattributes` | 125 | `61aad4d332ad86cf49f25e2bcc9b5b9cac06b5e60115b3b15530a672a68248cd` |
-| `AGENTS.md` | 1301 | `a97f10dc22ba3b2dccc2104fd9bbb6bc361a08239afb18acbef5502232682e3e` |
+| `AGENTS.md` | 1594 | `b77dfeda4774c469d1477e78ce7374d747cdec2cd13dd66c5be300735384011e` |
 
 自查（可选）：
 

@@ -20,4 +20,4 @@ hermes plugins install linkaixiang4883/agnes-video --enable
 
 ## 版本
 
-当前 `1.3.2`。状态数据写在 `$HERMES_HOME/plugin-data/agnes-video/`，不写插件目录。
+当前 `1.3.3`。状态数据写在 `$HERMES_HOME/plugin-data/agnes-video/`，不写插件目录。
