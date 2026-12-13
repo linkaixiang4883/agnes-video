@@ -5,7 +5,7 @@
 
 | 项 | 值 |
 |---|---|
-| 包版本 | `1.3.3`（与本仓库 `agnes-video/` 当前文件逐字节一致，sha256 见附录 A） |
+| 包版本 | `1.3.4`（与本仓库 `agnes-video/` 当前文件逐字节一致，sha256 见附录 A） |
 | 安装源 | 本文件所在目录 = 插件树本身，同时是**独立 Git 仓库的根**（`hermes plugins install` 可直接装，见 §3.1） |
 | 安装目标 | `<HERMES_HOME>/plugins/agnes-video/`（目录名 = 插件名）。⚠️ 2026-11 之前的老版本装在 `plugins/video_gen/agnes-video/`，升级时删掉旧的 |
 | 插件身份 | `name: agnes-video`、`kind: backend`、声明 `requires_hermes: ">=0.21.6"` |
@@ -263,11 +263,11 @@ hermes plugins remove  agnes-video     # 连目录一起删
 | 文件 | 字节 | sha256 |
 |---|---|---|
 | `__init__.py` | 15822 | `8a4c8c10eba2267d1c159cacc8dd9f35975c03753b12857f1f458fd7bfd7e4d0` |
-| `plugin.yaml` | 939 | `bfcf50a5acdcfade94c636ea5178b0d5aec278ab26d31b7877d31a3e831a4ee2` |
-| `README.md` | 769 | `44fbc7b3ad47bce2b7e4430edd55ad54628d724403c80fa928164f6469493258` |
+| `plugin.yaml` | 939 | `a021e4936becd33cfd880abd3e73a85d2fe9fe10ae1db40875e483ea3146ee2f` |
+| `README.md` | 789 | `168a6a2dcc8f58843bbd9de6f7d577040b85dade9d6811da5241777e13b91071` |
 | `.gitignore` | 73 | `e1c067a59d37b185cca7a72105cee017f7c201052f07a0b38737eb3892d8b412` |
 | `.gitattributes` | 125 | `61aad4d332ad86cf49f25e2bcc9b5b9cac06b5e60115b3b15530a672a68248cd` |
-| `AGENTS.md` | 1594 | `b77dfeda4774c469d1477e78ce7374d747cdec2cd13dd66c5be300735384011e` |
+| `AGENTS.md` | 2727 | `926a36f0e0591f3270ec89d9506d3d051f79b9e35c6b1b2ff6e5a0f74ae4a8bf` |
 
 自查（可选）：
 
