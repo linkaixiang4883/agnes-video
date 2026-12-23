@@ -267,7 +267,7 @@ hermes plugins remove  agnes-video     # 连目录一起删
 | `README.md` | 789 | `168a6a2dcc8f58843bbd9de6f7d577040b85dade9d6811da5241777e13b91071` |
 | `.gitignore` | 73 | `e1c067a59d37b185cca7a72105cee017f7c201052f07a0b38737eb3892d8b412` |
 | `.gitattributes` | 125 | `61aad4d332ad86cf49f25e2bcc9b5b9cac06b5e60115b3b15530a672a68248cd` |
-| `AGENTS.md` | 2727 | `926a36f0e0591f3270ec89d9506d3d051f79b9e35c6b1b2ff6e5a0f74ae4a8bf` |
+| `AGENTS.md` | 3827 | `3d0ca07bbc302e43af9b54b64d747c9b3dea63e1d9e26ae64aafaf4c9b69b6bb` |
 
 自查（可选）：
 
