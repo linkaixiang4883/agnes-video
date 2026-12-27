@@ -258,13 +258,14 @@ hermes plugins remove  agnes-video     # 连目录一起删
 
 ## 附录 A：文件清单与校验和
 
-安装完在 `$HH/plugins/agnes-video/` 下应恰好是这 6 个文件（含仓库根 `README.md` / `.gitignore` / `.gitattributes`） + 两份文档 `AGENT-INSTALL.md`、`CHANGELOG.md`（文档不参与校验；`__pycache__/` 是运行期产物）：
+安装完在 `$HH/plugins/agnes-video/` 下应恰好是这 7 个文件（含仓库根 `README.md` / `LICENSE` / `.gitignore` / `.gitattributes`） + 两份文档 `AGENT-INSTALL.md`、`CHANGELOG.md`（文档不参与校验；`__pycache__/` 是运行期产物）：
 
 | 文件 | 字节 | sha256 |
 |---|---|---|
 | `__init__.py` | 15822 | `8a4c8c10eba2267d1c159cacc8dd9f35975c03753b12857f1f458fd7bfd7e4d0` |
-| `plugin.yaml` | 939 | `a021e4936becd33cfd880abd3e73a85d2fe9fe10ae1db40875e483ea3146ee2f` |
+| `plugin.yaml` | 952 | `7cbc6bcbdd8c1a65684da57d17c603176fc8fd31a61e9eefd17ba1e0f8cd8dc9` |
 | `README.md` | 789 | `168a6a2dcc8f58843bbd9de6f7d577040b85dade9d6811da5241777e13b91071` |
+| `LICENSE` | 1068 | `96f3a1b1f03cc6d726478981328046fba99ede4d31a27fac0db9c66bb8b2323d` |
 | `.gitignore` | 73 | `e1c067a59d37b185cca7a72105cee017f7c201052f07a0b38737eb3892d8b412` |
 | `.gitattributes` | 125 | `61aad4d332ad86cf49f25e2bcc9b5b9cac06b5e60115b3b15530a672a68248cd` |
 | `AGENTS.md` | 3827 | `3d0ca07bbc302e43af9b54b64d747c9b3dea63e1d9e26ae64aafaf4c9b69b6bb` |
