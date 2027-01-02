@@ -1,6 +1,6 @@
 # agnes-video
 
-Hermes Agent 插件。**本目录就是插件根**；本文件位于该仓库的 git 根，Hermes 会在本仓库任意子目录作为 cwd 时自动把它（以及路径上的嵌套 `AGENTS.md`）拼进系统提示词。其他 agent 也可读取本文件。
+Hermes Agent 插件。**本目录就是插件根**（仓库根 = 插件根）。
 
 ## Layout
 
@@ -15,9 +15,7 @@ hermes plugins doctor agnes-video
 
 ## 实现要点
 
-- 生成后端只认 env key；请求体禁传 `height/width/num_frames`。
-- 轮询 2s × 300s；产物写 `$HERMES_HOME/cache/generated/videos/`。
-- 没有离线单测；用 `hermes tools enable video_gen` 后做一次真生成验收。
+- 没有离线单测：改完跑 `validate` / `doctor`，再按 `AGENT-INSTALL.md` 用真实 key 生成一次验收（轮询 2s × 300s）。
 
 ## 文档与技能
 
@@ -34,12 +32,9 @@ hermes plugins doctor agnes-video
 
 通道锁定：所有改动（含有关联 issue 的）一律走本地开发流程（§3），不开 PR、不建 worktree；唯一例外站主当次明说开 PR。
 
-- 不修改 Hermes 源码；插件能力只走公开插件面。
-- 不读取、不打印、不提交任何密钥；key 由用户写入 `$HERMES_HOME/.env`，模型 provider 走框架凭据。
-- 无插件状态文件：轮询在内存完成，生成产物写 `$HERMES_HOME/cache/generated/videos/`，不写本仓库。
-- 改代码/文档后跑对应测试与 `hermes plugins validate .`；改插件文件后重算 `AGENT-INSTALL.md` 附录 A 哈希。
-- **Git 流程铁律（本仓写死；与 `git-workflow` 技能示例冲突时以本条为准）**：稳定分支 `main`、开发分支 `dev`（**仅本地，永不 push**，远端永远只有 `main`）；日常改动只提交 `dev`，`dev` 领先 `main` 是未发版正常状态；**不开 PR、不用 worktree、不打任何 tag、不改名/删除分支**（技能示例里的 PR/annotated tag/push tag/`develop` 占位名对本仓一律不执行）。发版唯一触发是用户原话「走git流程发版」（「发版吧」不算，先请用户说口令）→ `merge --squash dev` 到 `main` 一个 release 提交（五处版本 + CHANGELOG 转正 + 哈希重算）→ `git diff dev --stat` 验空 → `dev reset --hard main` → 只推 `origin main` 并 `ls-remote` 对账。完整编号步骤见主仓 `hermes-plugins` 的 `AGENTS.md` §4.0 / §7.4；不要提议切换流程，不要把技能示例步骤抄成本仓规则。
-- **发版红线（2026-12-09）**：任何 `version` bump、`main` 更新、`git push`、公开发布前，必须先听到用户说「走git流程发版」；「开整」「重启好了」「改页面 / 加图表 / 修 bug」都不是授权。未批准只改 `dev` / 工作区并跑测试。
-- `CHANGELOG.md` 的 `## [Unreleased]` 记录改动；版本号只在发布时统一 bump。
-- 全仓 LF；不提交 `__pycache__/`、`data/`、`.venv/`。
-
+- 不改 Hermes 源码；插件能力只走公开插件面。
+- 不读取、不打印、不提交任何密钥；key 由用户写 `$HERMES_HOME/.env`，模型 provider 走框架凭据。
+- 无状态文件；轮询在内存完成，生成产物写 `$HERMES_HOME/cache/generated/videos/`，不写本仓库。
+- 改代码/文档后跑测试 + `hermes plugins validate .`；改插件文件后重算 `AGENT-INSTALL.md` 附录 A 哈希。
+- **Git 流程**：稳定分支 `main`、开发分支 `dev`（**仅本地，永不 push**）；不开 PR、不用 worktree、**不打 tag**、不改名/删分支。日常只提交 `dev`；**发版只认用户原话「走git流程发版」** → `merge --squash dev` 到 `main` 一个 release 提交（版本五处同改 + CHANGELOG 转正 + 哈希重算）→ `git diff dev --stat` 验空 → `dev reset --hard main` → 只推 `origin main` 并 `ls-remote` 对账。完整步骤见主仓 `hermes-plugins` 的 `AGENTS.md` §4.0 / §7.4；技能示例不适用本仓，未授权只改 `dev`。
+- `CHANGELOG.md` 只在 `## [Unreleased]` 记改动，版本号发布时统一 bump；全仓 LF；不提交 `__pycache__/`、`data/`、`.venv/`。
