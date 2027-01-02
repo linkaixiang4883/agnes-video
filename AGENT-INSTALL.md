@@ -5,9 +5,9 @@
 
 | 项 | 值 |
 |---|---|
-| 包版本 | `1.3.5`（sha256 见附录 A） |
+| 包版本 | `1.4.0`（sha256 见附录 A） |
 | 安装目标 | `<HERMES_HOME>/plugins/agnes-video/`（旧布局 `plugins/video_gen/agnes-video/` 请删掉） |
-| 插件身份 | `kind: backend`，`requires_hermes: ">=0.21.6"`，注册 `agnes-video`（国际站）与 `agnes-cn-video`（国内站） |
+| 插件身份 | `kind: backend`，`requires_hermes: ">=1.1.0"`，注册 `agnes-video`（国际站）与 `agnes-cn-video`（国内站） |
 | 需要人做的事 | 把 key 填进 `$HH/.env`；重启承载进程；启用视频工具集 |
 | 数据 / 产物 | 无状态文件；生成的视频在 `$HH/cache/generated/videos/` |
 
@@ -19,7 +19,7 @@ Agnes AI 的**视频生成后端**：文生视频、图生视频、关键帧动�
 
 ## 2. 前置条件
 
-- Hermes `>=0.21.6`；`git` 可用（可手工复制）；`$VENV` 能 `import requests`。
+- Hermes `>=1.1.0`（SDK）；`git` 可用（可手工复制）；`$VENV` 能 `import requests`。
 - API key（只用一家就填一把；**后端不走 `hermes auth add`，只能写 `.env`**）：
 
 | provider | 站点 | 环境变量 | 申请 |
@@ -53,7 +53,7 @@ hermes plugins install linkaixiang4883/agnes-video --enable
 ### 5.1 清单与门禁
 
 ```bash
-hermes plugins list | grep -i agnes-video          # 期望 enabled，版本 1.3.5
+hermes plugins list | grep -i agnes-video          # 期望 enabled，版本 1.4.0
 hermes plugins validate "$HH/plugins/agnes-video"  # 期望 Validation passed.
 hermes plugins doctor "$HH/plugins/agnes-video"    # 期望 OK: runtime discovery, manifest parsing, import, and registration passed
 ```
@@ -67,15 +67,11 @@ import importlib.util, pathlib, sys
 HH = pathlib.Path(sys.argv[1]); sys.path.insert(0, str(HH / "hermes-agent"))
 p = HH / "plugins" / "agnes-video" / "__init__.py"; assert p.is_file(), f"缺 {p}"
 spec = importlib.util.spec_from_file_location("p", p); mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
-class Ctx:
-    def __init__(self): self.got = []
-    def __getattr__(self, item):
-        if item.startswith("register_"): return lambda p=None, *a, **k: self.got.append(p) if p is not None else None
-        raise AssertionError(f"unexpected ctx.{item}")
-ctx = Ctx(); mod.register(ctx)
+from hermes_sdk.testing import FakeServices
+fake = FakeServices(); svcs = fake.to_services()
+by = {pr.name: pr for factory in mod.plugin.provider_factories for pr in [factory(svcs)]}
 SPECS = [("agnes-video", "Agnes AI (Intl)", "AGNES_API_KEY", "https://apihub.agnes-ai.com/v1"),
          ("agnes-cn-video", "Agnes AI (CN)", "AGNES_CN_API_KEY", "https://api.agnes-ai.cn/v1")]
-by = {p.name: p for p in ctx.got if p is not None}
 assert set(by) == {s[0] for s in SPECS}, sorted(by)
 for name, display, env, base in SPECS:
     pr = by[name]
@@ -84,6 +80,7 @@ for name, display, env, base in SPECS:
     assert {m["id"] for m in pr.list_models()} == {"agnes-video-2.5", "agnes-video-2.5-flash"}, name
     print(f"✅ {name}: {pr.API_BASE} env={env}")
 print("OK: 两个 provider 均注册")
+fake.dispose()
 PY
 ```
 
@@ -97,7 +94,7 @@ PY
 |---|---|
 | `plugins list` 没有 `agnes-video` | 确认目录名与 `plugin.yaml`；旧分类布局删掉重装 |
 | 显示 `disabled` | `hermes plugins enable agnes-video` |
-| 版本门控 `requires hermes >=0.21.6` | 升级 Hermes 或装匹配的旧版 |
+| 版本门控 `requires hermes >=1.1.0` | 升级 Hermes 或装匹配的旧版 |
 | 选不到视频后端 | 先 `hermes tools enable video_gen` 再选 |
 | 生成鉴权错 | key 没填 / 填错站点；回 §2 检查（只查非空） |
 | 导入失败 | 确认 Hermes venv 中有 `requests`；贴完整报错 |
@@ -126,13 +123,13 @@ hermes plugins remove agnes-video
 
 | 文件 | 字节 | sha256 |
 |---|---|---|
-| `__init__.py` | 15822 | `8a4c8c10eba2267d1c159cacc8dd9f35975c03753b12857f1f458fd7bfd7e4d0` |
-| `plugin.yaml` | 952 | `96669f0f12d4f29762aa37adcaa26dd70292654e26361756f8bd499b3a46ee4f` |
-| `README.md` | 1289 | `cc3c471e45e014ddb8ad73e3c5785dcb551fb42f13c2df64ce0c4447555c0909` |
+| `__init__.py` | 16705 | `c2c690421c313cd4a1885543b6251963f6fc06ecc5827593136716723c9c2191` |
+| `plugin.yaml` | 826 | `150e9c826f6a325754d4ba44cf20e13e243f5e3d1e89cf203fcf332d56b58418` |
+| `README.md` | 1287 | `46bd01855cc7f03cb0b188f3924dc3b2ea71e3e697ff8e636130370b15ebcc0c` |
 | `LICENSE` | 1072 | `fabba658a257662ac24e4dcd12ef5aa7fe947b81595098efd6f88242dc730de9` |
 | `.gitignore` | 73 | `e1c067a59d37b185cca7a72105cee017f7c201052f07a0b38737eb3892d8b412` |
 | `.gitattributes` | 125 | `61aad4d332ad86cf49f25e2bcc9b5b9cac06b5e60115b3b15530a672a68248cd` |
-| `AGENTS.md` | 2888 | `c3910c1ba5f81e921978471509e468393bcf9d636adc16bb272af0d68f1e42f9` |
+| `AGENTS.md` | 3243 | `170feb37b8b1235f2612126a506e86595f3aedd9a525e2864582972aa7f16e03` |
 
 自查（可选）：
 

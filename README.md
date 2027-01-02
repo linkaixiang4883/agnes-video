@@ -1,7 +1,7 @@
 # agnes-video
 
-[![Hermes](https://img.shields.io/badge/Hermes-%E2%89%A5%200.21.6-6e56cf?style=flat-square)](https://github.com/NousResearch/hermes-agent)
-![version](https://img.shields.io/badge/version-1.3.5-2f81f7?style=flat-square)
+[![Hermes](https://img.shields.io/badge/Hermes-%E2%89%A5%201.1.0-6e56cf?style=flat-square)](https://github.com/NousResearch/hermes-agent)
+![version](https://img.shields.io/badge/version-1.4.0-2f81f7?style=flat-square)
 ![license](https://img.shields.io/badge/license-MIT-3fb950?style=flat-square)
 
 用 Agnes AI 生成视频：支持文生视频、图生视频、关键帧动画；任务异步提交后自动轮询。提供 `agnes-video`（国际站）和 `agnes-cn-video`（国内站）两个后端，模型 `agnes-video-2.5` / `agnes-video-2.5-flash`。
@@ -12,7 +12,7 @@
 hermes plugins install linkaixiang4883/agnes-video --enable
 ```
 
-需要 Hermes `>=0.21.6`。
+需要 Hermes `>=1.1.0`。
 
 ## 配置
 

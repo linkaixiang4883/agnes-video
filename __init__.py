@@ -33,30 +33,42 @@ Request contract (per model docs — height/width/num_frames are forbidden):
 from __future__ import annotations
 
 import base64
+import datetime
 import logging
 import mimetypes
 import time
+import uuid
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 import requests
 
-from agent.video_gen_provider import (
+from hermes_sdk import Plugin
+from hermes_sdk.providers import (
     VideoGenProvider,
-    error_response,
-    save_bytes_video,
-    success_response,
+    normalize_reference_images,
+    video_error,
+    video_result,
 )
-
-# Reuse the shared reference-image normalizer from the image_gen provider
-# module (same logic — coerce None/str/list into a clean list of strings).
-from agent.image_gen_provider import normalize_reference_images
-from agent.secret_scope import get_secret
 
 logger = logging.getLogger(__name__)
 
 # Max local-file size accepted for data: URI conversion (base64 inflates ~37%).
 _MAX_LOCAL_IMAGE_BYTES = 10 * 1024 * 1024
+_MAX_VIDEO_BYTES = 200 * 1024 * 1024
+
+
+def _save_video_bytes(raw: bytes, services: Any, *, prefix: str = "agnes_video", extension: str = "mp4") -> Path:
+    """SDK 未导出 save_bytes_video：按原生契约写入 profile 的 videos 媒体目录。"""
+    if not raw:
+        raise ValueError("Video was empty (0 bytes); refusing to cache.")
+    if len(raw) > _MAX_VIDEO_BYTES:
+        raise ValueError("Video exceeds 200MB cap; refusing to cache.")
+    directory = services.media_dir("videos")
+    stamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
+    path = directory / f"{prefix}_{stamp}_{uuid.uuid4().hex[:8]}.{extension}"
+    path.write_bytes(raw)
+    return path
 
 
 def _to_data_uri_or_url(value: str) -> str:
@@ -98,9 +110,9 @@ POLL_TIMEOUT = 300  # max wait: 5 minutes
 # Aspect-ratio names accepted by generate() mapped to the API's aspect_ratio
 # values (size is fixed to "720P"; see the size table in the model docs).
 _ASPECT_MAP = {
-    "landscape": "16:9",
-    "square": "1:1",
-    "portrait": "9:16",
+    "landscape": "16:9", "16:9": "16:9",
+    "square": "1:1", "1:1": "1:1",
+    "portrait": "9:16", "9:16": "9:16",
 }
 
 
@@ -120,6 +132,9 @@ class AgnesVideoGenProvider(VideoGenProvider):
     SIGNUP_URL: str = ""
     API_BASE: str = ""
 
+    def __init__(self, services: Any) -> None:
+        self._services = services
+
     @property
     def name(self) -> str:
         return self.PROVIDER_NAME
@@ -134,7 +149,7 @@ class AgnesVideoGenProvider(VideoGenProvider):
         return self.API_BASE.removesuffix("/v1") + "/agnesapi"
 
     def is_available(self) -> bool:
-        return bool(get_secret(self.ENV_VAR))
+        return bool(self._services.secrets.get(self.ENV_VAR))
 
     def list_models(self) -> List[Dict[str, Any]]:
         return [
@@ -163,7 +178,9 @@ class AgnesVideoGenProvider(VideoGenProvider):
         return {
             "modalities": ["text", "image"],
             "max_reference_images": 5,
-            "durations": (4, 12),
+            "aspect_ratios": ["16:9", "9:16", "1:1"],
+            "min_duration": 4,
+            "max_duration": 12,
         }
 
     def generate(
@@ -184,15 +201,15 @@ class AgnesVideoGenProvider(VideoGenProvider):
         prompt = (prompt or "").strip()
 
         if not prompt:
-            return error_response(
+            return video_error(
                 error="Prompt is required and must be a non-empty string",
                 error_type="invalid_argument",
                 provider=self.name,
             )
 
-        api_key = get_secret(self.ENV_VAR)
+        api_key = self._services.secrets.get(self.ENV_VAR)
         if not api_key:
-            return error_response(
+            return video_error(
                 error=f"{self.ENV_VAR} not set. Get your key at {self.SIGNUP_URL}",
                 error_type="auth_required",
                 provider=self.name,
@@ -222,7 +239,7 @@ class AgnesVideoGenProvider(VideoGenProvider):
         try:
             refs = [_to_data_uri_or_url(raw) for raw in raw_refs]
         except ValueError as exc:
-            return error_response(
+            return video_error(
                 error=str(exc),
                 error_type="invalid_argument",
                 provider=self.name,
@@ -282,7 +299,7 @@ class AgnesVideoGenProvider(VideoGenProvider):
                     detail = f" Server said: {raw[:500]}"
             except Exception:
                 pass
-            return error_response(
+            return video_error(
                 error=f"Agnes AI video task creation failed: {exc}.{detail}",
                 error_type="api_error",
                 provider=self.name,
@@ -293,7 +310,7 @@ class AgnesVideoGenProvider(VideoGenProvider):
         task_data = resp.json()
         video_id = task_data.get("video_id") or task_data.get("task_id")
         if not video_id:
-            return error_response(
+            return video_error(
                 error=f"Agnes AI did not return a video_id. Response: {task_data}",
                 error_type="empty_response",
                 provider=self.name,
@@ -312,7 +329,7 @@ class AgnesVideoGenProvider(VideoGenProvider):
         while True:
             elapsed = time.time() - start_time
             if elapsed > POLL_TIMEOUT:
-                return error_response(
+                return video_error(
                     error=f"Video generation timed out after {POLL_TIMEOUT}s. video_id={video_id}",
                     error_type="timeout",
                     provider=self.name,
@@ -348,7 +365,7 @@ class AgnesVideoGenProvider(VideoGenProvider):
             if status == "completed":
                 video_url = result.get("url")
                 if not video_url:
-                    return error_response(
+                    return video_error(
                         error=f"Video completed but no URL returned. Response: {result}",
                         error_type="empty_response",
                         provider=self.name,
@@ -358,7 +375,7 @@ class AgnesVideoGenProvider(VideoGenProvider):
                 break
             elif status == "failed":
                 error_msg = result.get("error") or "Video generation failed"
-                return error_response(
+                return video_error(
                     error=f"Agnes AI video generation failed: {error_msg}",
                     error_type="api_error",
                     provider=self.name,
@@ -378,27 +395,33 @@ class AgnesVideoGenProvider(VideoGenProvider):
             )
             video_ref = video_url
         else:
-            saved_path = save_bytes_video(
-                video_resp.content,
-                prefix="agnes_video",
-                extension="mp4",
-            )
+            try:
+                saved_path = _save_video_bytes(video_resp.content, self._services)
+            except Exception as exc:
+                return video_error(
+                    error=f"Could not save video to cache: {exc}",
+                    error_type="io_error",
+                    provider=self.name,
+                    model=model_id,
+                    prompt=prompt,
+                )
             video_ref = str(saved_path)
 
         modality = "image" if (is_keyframe or is_reference) else "text"
 
         extra: Dict[str, Any] = {
-            "duration": f"{seconds}s",
             "resolution": f"720P {api_aspect}",
             "video_id": video_id,
         }
 
-        return success_response(
+        return video_result(
             video=video_ref,
             model=model_id,
             prompt=prompt,
             provider=self.name,
             modality=modality,
+            aspect_ratio=api_aspect,
+            duration=int(seconds),
             extra=extra,
         )
 
@@ -425,7 +448,6 @@ class AgnesCNVideoProvider(AgnesVideoGenProvider):
     API_BASE = "https://api.agnes-ai.cn/v1"
 
 
-def register(ctx) -> None:
-    """Plugin entry point — 一次注册两个 provider（国际站 + 国内站）。"""
-    ctx.register_video_gen_provider(AgnesIntlVideoProvider())
-    ctx.register_video_gen_provider(AgnesCNVideoProvider())
+plugin = Plugin()
+plugin.provider(lambda services: AgnesIntlVideoProvider(services))
+plugin.provider(lambda services: AgnesCNVideoProvider(services))

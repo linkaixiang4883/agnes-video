@@ -4,6 +4,16 @@
 版本号遵循 [SemVer](https://semver.org/lang/zh-CN/)；**版本真源是 `plugin.yaml` 的 `version`**，本文件与它同步。
 小节标题保持英文（Added / Changed / Fixed / Removed / Security），条目用中文。
 
+## [1.4.0] - 2027-01-02
+
+### Fixed
+
+- 视频比例映射接受 Hermes 的 `16:9` / `9:16` / `1:1`（并声明 `aspect_ratios`）；`capabilities()` 改用 `min_duration` / `max_duration`；`video_result` 正确传 `duration` / `aspect_ratio`。
+
+### Changed
+
+- 迁移到 Python 插件 SDK（`hermes_sdk.Plugin()` + `plugin.provider()` 双工厂；`services.secrets.get()` 读 key，结果用 `video_result` / `video_error`；`save_bytes_video` 改自写到 `services.media_dir("videos")`）；`requires_hermes` 抬到 `>=1.1.0`。
+
 ## [1.3.5] - 2027-01-02
 
 ### Changed
